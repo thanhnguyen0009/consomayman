@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CON SỐ MAY MẮN</title>
+<title>Con Số May Mắn</title>
 
 <style>
 * {
@@ -428,17 +428,23 @@ h1 {
 const DIGITS = 4;
 const MAX_NUMBER = 1300;
 
-// Các con lăn cùng quay, sau đó dừng nối tiếp nhau.
-// Mỗi hàng dừng cách hàng trước 0,8 giây: Đơn vị → Chục → Trăm → Nghìn.
-const SPIN_TIME = {
-    3: 4100,   // Đơn vị dừng trước
-    2: 4900,   // Chục dừng sau đơn vị 0,8 giây
-    1: 5700,   // Trăm dừng sau chục 0,8 giây
-    0: 6500    // Nghìn dừng cuối cùng
+// Cả 4 hàng quay đều cùng tốc độ trong 2 giây đầu,
+// sau đó lần lượt giảm tốc bằng hiệu ứng easeOutQuint như bản gốc.
+const INITIAL_SPIN_TIME = 2000; // Cả 4 hàng quay đều trong 2 giây
+const STOP_DURATION = 5000;     // Mỗi hàng giảm tốc từ từ trong khoảng 5 giây
+const WAIT_AFTER_STOP = 450;    // Hàng kế tiếp chờ 0,45 giây sau khi hàng trước dừng
+const STOP_INTERVAL = STOP_DURATION + WAIT_AFTER_STOP;
+const STOP_DELAY = {
+    3: INITIAL_SPIN_TIME,                         // Đơn vị bắt đầu giảm tốc trước
+    2: INITIAL_SPIN_TIME + STOP_INTERVAL,         // Chục
+    1: INITIAL_SPIN_TIME + 2 * STOP_INTERVAL,     // Trăm
+    0: INITIAL_SPIN_TIME + 3 * STOP_INTERVAL      // Nghìn
 };
+const SPIN_SPEED = 0.015; // Giảm còn khoảng 15 chữ số/giây, chậm hơn một nửa
 
-const REEL_CYCLES = 60;
-const CENTER_INDEX = 300;
+// Tăng chiều dài dải số để các con lăn vẫn có đủ số khi quay lâu.
+const REEL_CYCLES = 150;
+const CENTER_INDEX = 700;
 
 let isSpinning = false;
 let soundEnabled = true; // luôn bật, không còn nút tắt
@@ -523,36 +529,50 @@ function easeOutQuint(t) {
 // QUAY TỪNG HÀNG SỐ
 // =====================================
 
-function animateDigit(index, targetDigit, duration) {
+function animateDigit(index, targetDigit, delay) {
     return new Promise((resolve) => {
-
         const reel = document.getElementById(`reel${index}`);
         const box = document.getElementById(`box${index}`);
-
         const digitH = getDigitHeight();
-
         const currentDigit = Number(reel.dataset.digit || 0);
 
         const startIndex = CENTER_INDEX + currentDigit;
         const startY = startIndex * digitH;
-
-        let steps = (targetDigit - currentDigit + 10) % 10;
-
-        if (steps === 0) {
-            steps = 10;
-        }
-
-        const extraRounds = 9 + Math.floor(Math.random() * 5);
-        const totalSteps = extraRounds * 10 + steps;
-        const endY = startY + totalSteps * digitH;
-
         const startTime = performance.now();
+
+        let stopStartY = null;
+        let endY = null;
 
         function frame(now) {
             const elapsed = now - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+
+            // Trong 2 giây đầu và khi chưa đến lượt dừng, con lăn quay đều với tốc độ không đổi.
+            if (elapsed < delay) {
+                const currentY = startY + elapsed * SPIN_SPEED * digitH;
+                reel.style.transform = `translateY(${-currentY}px)`;
+                animationIds[index] = requestAnimationFrame(frame);
+                return;
+            }
+
+            // Đến đúng lượt mới bắt đầu giảm tốc từ từ, không dừng đột ngột.
+            if (stopStartY === null) {
+                stopStartY = startY + delay * SPIN_SPEED * digitH;
+
+                // Tìm vị trí đích nằm phía trước, đúng chữ số cần dừng.
+                const currentPosition = stopStartY / digitH;
+                let steps = (targetDigit - (Math.floor(currentPosition) % 10) + 10) % 10;
+                if (steps === 0) steps = 10;
+
+                // Giảm số vòng quay thêm để tốc độ lúc bắt đầu giảm tốc cũng nhẹ nhàng hơn.
+                const extraRounds = 1;
+                const fractionalStep = currentPosition - Math.floor(currentPosition);
+                endY = stopStartY + (steps + extraRounds * 10 - fractionalStep) * digitH;
+            }
+
+            const stopElapsed = elapsed - delay;
+            const progress = Math.min(stopElapsed / STOP_DURATION, 1);
             const eased = easeOutQuint(progress);
-            const currentY = startY + (endY - startY) * eased;
+            const currentY = stopStartY + (endY - stopStartY) * eased;
 
             reel.style.transform = `translateY(${-currentY}px)`;
 
@@ -565,15 +585,11 @@ function animateDigit(index, targetDigit, duration) {
                 reel.style.transform = `translateY(${-finalY}px)`;
                 reel.dataset.digit = targetDigit;
 
-                // Hiệu ứng từng ô dừng
                 box.classList.remove('glow');
                 void box.offsetWidth;
                 box.classList.add('glow');
 
-                setTimeout(() => {
-                    box.classList.remove('glow');
-                }, 900);
-
+                setTimeout(() => box.classList.remove('glow'), 900);
                 resolve();
             }
         }
@@ -696,10 +712,10 @@ async function startSpin() {
     try {
         const promises = [];
 
-        // Đơn vị → Chục → Trăm → Nghìn
+        // Cả 4 hàng quay cùng lúc; lần lượt giảm tốc: Đơn vị → Chục → Trăm → Nghìn.
         for (let i = DIGITS - 1; i >= 0; i--) {
             promises.push(
-                animateDigit(i, finalDigits[i], SPIN_TIME[i])
+                animateDigit(i, finalDigits[i], STOP_DELAY[i])
             );
         }
 
