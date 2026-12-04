@@ -1,596 +1,740 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CON SỐ MAY MẮN</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CON SỐ MAY MẮN</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+    background:
+           radial-gradient(ellipse at 15% 20%, #075985 0%, transparent 45%),
+  radial-gradient(ellipse at 85% 15%, #9a3412 0%, transparent 40%),
+  radial-gradient(ellipse at 50% 80%, #881337 0%, transparent 50%),
+  radial-gradient(ellipse at 70% 60%, #4c1d95 0%, transparent 45%),
+  radial-gradient(ellipse at 25% 70%, #701a75 0%, transparent 40%),
+  linear-gradient(160deg, #082f49 0%, #0f172a 30%, #2e1065 55%, #4c0519 80%, #431407 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+    position: relative;
+}
+
+/* Lớp phủ nhẹ tạo chiều sâu */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 40% 40%, rgba(255,255,255,0.15) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+h1, .subtitle, .machine, .history {
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    font-size: 2.4rem;
+    margin-bottom: 0.6rem;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.7);
+    letter-spacing: 2px;
+    color: #fff;
+    font-weight: 800;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: #e0f7fa;
+    margin-bottom: 1.8rem;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.machine {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 24px;
+    padding: 40px 50px 35px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+
+.labels {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 12px;
+    justify-content: center;
+}
+
+.label {
+    width: 100px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #e0f7fa;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.digits {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 32px;
+}
+
+.digit-box {
+    width: 100px;
+    height: 130px;
+    background: rgba(0, 20, 40, 0.75);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.6);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.digit-box::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 35%;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.digit-box::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 35%;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.center-line {
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.25);
+    z-index: 3;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.digit-reel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    will-change: transform;
+}
+
+.digit-reel span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 130px;
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: #7ef9c4;
+    text-shadow: 0 0 12px rgba(126, 249, 196, 0.6);
+    font-family: 'Chakra Petch', sans-serif;
+}
+
+/* Hiệu ứng khi từng ô dừng */
+.glow {
+    animation: glowPulse 0.5s ease-out;
+}
+
+@keyframes glowPulse {
+    0% {
+        box-shadow: 0 0 8px rgba(126, 249, 196, 0.2);
+    }
+    40% {
+        box-shadow: 0 0 40px rgba(126, 249, 196, 0.9);
+    }
+    100% {
+        box-shadow: 0 0 8px rgba(126, 249, 196, 0.2);
+    }
+}
+
+/* Hiệu ứng cả 4 ô sáng khi hoàn tất */
+.digit-box.win {
+    border-color: #7ef9c4;
+    animation: winFlash 0.65s ease-in-out 3;
+    box-shadow:
+        0 0 18px #7ef9c4,
+        0 0 40px rgba(126, 249, 196, 0.7),
+        inset 0 0 20px rgba(126, 249, 196, 0.25);
+}
+
+.digit-box.win .digit-reel span {
+    color: #fff;
+    text-shadow:
+        0 0 8px #fff,
+        0 0 20px #7ef9c4,
+        0 0 35px #4ade80;
+}
+
+@keyframes winFlash {
+    0%, 100% {
+        border-color: #7ef9c4;
+        box-shadow:
+            0 0 12px #7ef9c4,
+            inset 0 0 12px rgba(126, 249, 196, 0.2);
+    }
+    50% {
+        border-color: #fff;
+        box-shadow:
+            0 0 30px #fff,
+            0 0 55px #7ef9c4,
+            inset 0 0 28px rgba(126, 249, 196, 0.45);
+    }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 16px 42px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 1.5px;
+}
+
+.btn-spin {
+    background: linear-gradient(145deg, #34d399, #10b981);
+    color: #064e3b;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+}
+
+.btn-spin:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.55);
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.history {
+    width: 100%;
+    max-width: 560px;
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.history-title {
+    color: #a7f3d0;
+    font-weight: 800;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+.history-count {
+    color: #e0f7fa;
+    font-size: 0.85rem;
+}
+
+.history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.history-item {
+    min-width: 65px;
+    padding: 9px 12px;
+    text-align: center;
+    background: rgba(0, 30, 50, 0.7);
+    border: 1px solid rgba(167, 243, 208, 0.45);
+    border-radius: 9px;
+    color: #a7f3d0;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.history-empty {
+    width: 100%;
+    color: #b0bec5;
+    text-align: center;
+    padding: 15px;
+}
+
+@media (max-width: 520px) {
+    .labels { gap: 10px; }
+    .label { width: 65px; font-size: 0.65rem; }
+    .digits { gap: 10px; }
+
+    .digit-box {
+        width: 65px;
+        height: 95px;
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter', sans-serif;
-      color: #f5f5f5;
-      overflow: hidden;
-      position: relative;
-      background: #0f0c29;
+    .digit-reel span {
+        height: 95px;
+        font-size: 3.2rem;
     }
 
-    /* Ảnh nền */
-    .bg-image {
-      position: fixed;
-      inset: 0;
-      background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
-      z-index: 0;
+    .machine {
+        padding: 28px 14px 24px;
     }
 
-    /* Lớp phủ tối để chữ rõ hơn */
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(15, 12, 41, 0.82), rgba(48, 43, 99, 0.78), rgba(36, 36, 62, 0.85));
-      z-index: 1;
+    h1 { font-size: 1.7rem; }
+
+    .btn {
+        padding: 14px 28px;
+        font-size: 1rem;
     }
 
-    .container {
-      text-align: center;
-      padding: 50px 40px;
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(22px);
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 
-        0 25px 50px -12px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      max-width: 420px;
-      width: 90%;
-      position: relative;
-      z-index: 2;
-    }
-
-    h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.8rem;
-      font-weight: 500;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #d4af37, #f5e6c8, #d4af37);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .subtitle {
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.55);
-      margin-bottom: 40px;
-      font-weight: 300;
-      letter-spacing: 0.5px;
-    }
-
-    .number-display {
-      height: 120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 40px;
-      position: relative;
-    }
-
-    .number {
-      font-family: 'Playfair Display', serif;
-      font-size: 5.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #d4af37 0%, #f8e9c0 50%, #c9a227 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      opacity: 0;
-      transform: scale(0.6) translateY(20px);
-      user-select: none;
-    }
-
-    .number.show {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-
-    .number.spinning {
-      opacity: 1;
-      transform: scale(1);
-      animation: numberPulse 0.12s ease-in-out infinite alternate;
-    }
-
-    .number.hide {
-      opacity: 0;
-      transform: scale(0.7) translateY(-15px);
-    }
-
-    @keyframes numberPulse {
-      from { transform: scale(0.97); filter: brightness(0.9); }
-      to   { transform: scale(1.03); filter: brightness(1.15); }
-    }
-
-    .placeholder {
-      font-size: 1.1rem;
-      color: rgba(255, 255, 255, 0.3);
-      font-weight: 300;
-      letter-spacing: 1px;
-    }
-
-    .buttons {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-
-    button {
-      padding: 14px 28px;
-      border: none;
-      border-radius: 50px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-generate {
-      background: linear-gradient(135deg, #d4af37, #b8860b);
-      color: #1a1a1a;
-      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
-    }
-
-    .btn-generate:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.5);
-    }
-
-    .btn-generate:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn-generate:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-clear {
-      background: transparent;
-      color: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-clear:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-clear:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    button::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 5px;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.5);
-      opacity: 0;
-      border-radius: 100%;
-      transform: scale(1, 1) translate(-50%);
-      transform-origin: 50% 50%;
-    }
-
-    button:focus:not(:active)::after {
-      animation: ripple 0.6s ease-out;
-    }
-
-    @keyframes ripple {
-      0% {
-        transform: scale(0, 0);
-        opacity: 0.5;
-      }
-      100% {
-        transform: scale(40, 40);
-        opacity: 0;
-      }
-    }
-
-    /* ===== LỊCH SỬ SỐ ĐÃ QUAY ===== */
-    .history {
-      margin-top: 8px;
-      text-align: left;
-    }
-
-    .history-title {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.45);
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-      text-align: center;
-    }
-
-    .history-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      max-height: 110px;
-      overflow-y: auto;
-      padding: 4px 2px;
-    }
-
-    .history-list::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .history-list::-webkit-scrollbar-thumb {
-      background: rgba(212, 175, 55, 0.4);
-      border-radius: 4px;
-    }
-
-    .history-item {
-      background: rgba(212, 175, 55, 0.15);
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      color: #f5e6c8;
-      font-family: 'Playfair Display', serif;
-      font-size: 0.95rem;
-      font-weight: 500;
-      padding: 5px 12px;
-      border-radius: 20px;
-      min-width: 48px;
-      text-align: center;
-    }
-
-    .history-empty {
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.25);
-      text-align: center;
-      width: 100%;
-    }
-
-    /* ===== THÔNG BÁO LỚN ===== */
-    .toast {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.85);
-      background: linear-gradient(145deg, rgba(25, 20, 55, 0.97), rgba(40, 30, 80, 0.97));
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      color: #f5e6c8;
-      padding: 40px 50px;
-      border-radius: 24px;
-      box-shadow: 
-        0 25px 60px rgba(0, 0, 0, 0.55),
-        0 0 40px rgba(212, 175, 55, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
-      z-index: 100;
-      text-align: center;
-      min-width: 320px;
-      max-width: 90vw;
-    }
-
-    .toast.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    .toast-title {
-      font-size: 1.15rem;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.75);
-      margin-bottom: 14px;
-      letter-spacing: 0.5px;
-    }
-
-    .toast-number {
-      font-family: 'Playfair Display', serif;
-      font-weight: 700;
-      font-size: 4.2rem;
-      line-height: 1.1;
-      background: linear-gradient(135deg, #d4af37 0%, #f8e9c0 50%, #c9a227 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
-      margin-bottom: 8px;
-    }
-
-    .toast-close {
-      margin-top: 24px;
-      background: linear-gradient(135deg, #d4af37, #b8860b);
-      border: none;
-      color: #1a1a1a;
-      padding: 12px 36px;
-      border-radius: 50px;
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.3);
-    }
-
-    .toast-close:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(212, 175, 55, 0.45);
-    }
-
-    /* Lớp phủ tối phía sau thông báo */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.35s ease;
-      z-index: 99;
-    }
-
-    .overlay.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    @media (max-width: 480px) {
-      .container {
-        padding: 40px 24px;
-      }
-      h1 {
-        font-size: 1.5rem;
-      }
-      .number {
-        font-size: 4.2rem;
-      }
-      .buttons {
-        flex-direction: column;
-      }
-      button {
-        width: 100%;
-      }
-      .toast {
-        padding: 32px 28px;
-        min-width: 280px;
-      }
-      .toast-number {
-        font-size: 3.4rem;
-      }
-    }
-  </style>
+    .history { padding: 15px; }
+}
+</style>
 </head>
+
 <body>
-  <!-- Ảnh nền -->
-  <div class="bg-image"></div>
-  <div class="bg-overlay"></div>
 
-  <div class="container">
-    <h1>Số Ngẫu Nhiên</h1>
-    <p class="subtitle"></p>
+<h1>CON SỐ MAY MẮN</h1>
 
-    <div class="number-display">
-      <span class="placeholder" id="placeholder">Nhấn quay số</span>
-      <span class="number" id="number"></span>
+<p class="subtitle">
+    </p>
+
+<div class="machine">
+
+    <div class="labels">
+        <div class="label">Nghìn</div>
+        <div class="label">Trăm</div>
+        <div class="label">Chục</div>
+        <div class="label">Đơn vị</div>
     </div>
 
-    <div class="buttons">
-      <button class="btn-generate" id="btnGenerate">Quay số mới</button>
-      <button class="btn-clear" id="btnClear" disabled>Xóa số</button>
+    <div class="digits">
+
+        <div class="digit-box" id="box0">
+            <div class="center-line"></div>
+            <div class="digit-reel" id="reel0"></div>
+        </div>
+
+        <div class="digit-box" id="box1">
+            <div class="center-line"></div>
+            <div class="digit-reel" id="reel1"></div>
+        </div>
+
+        <div class="digit-box" id="box2">
+            <div class="center-line"></div>
+            <div class="digit-reel" id="reel2"></div>
+        </div>
+
+        <div class="digit-box" id="box3">
+            <div class="center-line"></div>
+            <div class="digit-reel" id="reel3"></div>
+        </div>
+
     </div>
 
-    <!-- Lịch sử số đã quay -->
-    <div class="history">
-      <div class="history-title">Số đã quay</div>
-      <div class="history-list" id="historyList">
-        <div class="history-empty">Chưa có số nào</div>
-      </div>
+    <div class="controls">
+        <button class="btn btn-spin" id="spinBtn" onclick="startSpin()">
+            QUAY
+        </button>
     </div>
-  </div>
 
-  <!-- Lớp phủ tối -->
-  <div class="overlay" id="overlay"></div>
+</div>
 
-  <!-- Thông báo lớn -->
-  <div class="toast" id="toast">
-    <div class="toast-title">Số may mắn của bạn là</div>
-    <div class="toast-number" id="toastNumber">000</div>
-    <button class="toast-close" id="toastClose">Đóng</button>
-  </div>
+<div class="history">
 
-  <script>
-    const numberEl = document.getElementById('number');
-    const placeholderEl = document.getElementById('placeholder');
-    const btnGenerate = document.getElementById('btnGenerate');
-    const btnClear = document.getElementById('btnClear');
+    <div class="history-header">
+        <div class="history-title">📋 LỊCH SỬ QUAY</div>
+        <div class="history-count" id="historyCount">
+            0 / 1300 số
+        </div>
+    </div>
+
+    <div class="history-list" id="historyList">
+        <div class="history-empty">
+            Chưa có kết quả nào
+        </div>
+    </div>
+
+</div>
+
+<!-- ÂM THANH VÒNG QUAY -->
+<audio
+    id="spinAudio"
+    src="https://tiengdong.com/wp-content/uploads/am-thanh-vong-quay-may-man-ngan-www_tiengdong_com.mp3"
+    preload="auto">
+</audio>
+
+<!-- ÂM THANH TRÚNG THƯỞNG -->
+<audio
+    id="answerAudio"
+    src="https://tiengdong.com/wp-content/uploads/Right-answer-sound-effect-www_tiengdong_com.mp3"
+    preload="auto">
+</audio>
+
+<script>
+
+// =====================================
+// CẤU HÌNH
+// =====================================
+
+const DIGITS = 4;
+const MAX_NUMBER = 1300;
+
+// Các con lăn cùng quay, sau đó dừng nối tiếp nhau.
+// Mỗi hàng dừng cách hàng trước 0,8 giây: Đơn vị → Chục → Trăm → Nghìn.
+const SPIN_TIME = {
+    3: 4100,   // Đơn vị dừng trước
+    2: 4900,   // Chục dừng sau đơn vị 0,8 giây
+    1: 5700,   // Trăm dừng sau chục 0,8 giây
+    0: 6500    // Nghìn dừng cuối cùng
+};
+
+const REEL_CYCLES = 60;
+const CENTER_INDEX = 300;
+
+let isSpinning = false;
+let soundEnabled = true; // luôn bật, không còn nút tắt
+
+let drawnNumbers = new Set();
+let historyNumbers = [];
+
+let animationIds = [];
+
+const spinAudio = document.getElementById('spinAudio');
+const answerAudio = document.getElementById('answerAudio');
+
+
+// =====================================
+// ÂM THANH
+// =====================================
+
+function startSpinSound() {
+    if (!soundEnabled) return;
+
+    spinAudio.pause();
+    spinAudio.currentTime = 0;
+
+    spinAudio.play().catch(error => {
+        console.warn('Không thể phát tiếng quay:', error);
+    });
+}
+
+function stopSpinSound() {
+    spinAudio.pause();
+    spinAudio.currentTime = 0;
+}
+
+function playAnswerSound() {
+    if (!soundEnabled) return;
+
+    answerAudio.pause();
+    answerAudio.currentTime = 0;
+    answerAudio.volume = 1;
+
+    answerAudio.play().catch(error => {
+        console.warn('Không thể phát tiếng trúng thưởng:', error);
+    });
+}
+
+
+// =====================================
+// XÂY DỰNG CON LĂN
+// =====================================
+
+function getDigitHeight() {
+    return document.getElementById('box0').offsetHeight;
+}
+
+function buildReel(reelEl) {
+    let html = '';
+
+    for (let i = 0; i < REEL_CYCLES * 10; i++) {
+        html += `<span>${i % 10}</span>`;
+    }
+
+    reelEl.innerHTML = html;
+
+    const digitH = getDigitHeight();
+
+    reelEl.style.transform = `translateY(${-CENTER_INDEX * digitH}px)`;
+    reelEl.dataset.digit = '0';
+}
+
+function init() {
+    for (let i = 0; i < DIGITS; i++) {
+        buildReel(document.getElementById(`reel${i}`));
+    }
+}
+
+function easeOutQuint(t) {
+    return 1 - Math.pow(1 - t, 5);
+}
+
+
+// =====================================
+// QUAY TỪNG HÀNG SỐ
+// =====================================
+
+function animateDigit(index, targetDigit, duration) {
+    return new Promise((resolve) => {
+
+        const reel = document.getElementById(`reel${index}`);
+        const box = document.getElementById(`box${index}`);
+
+        const digitH = getDigitHeight();
+
+        const currentDigit = Number(reel.dataset.digit || 0);
+
+        const startIndex = CENTER_INDEX + currentDigit;
+        const startY = startIndex * digitH;
+
+        let steps = (targetDigit - currentDigit + 10) % 10;
+
+        if (steps === 0) {
+            steps = 10;
+        }
+
+        const extraRounds = 9 + Math.floor(Math.random() * 5);
+        const totalSteps = extraRounds * 10 + steps;
+        const endY = startY + totalSteps * digitH;
+
+        const startTime = performance.now();
+
+        function frame(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeOutQuint(progress);
+            const currentY = startY + (endY - startY) * eased;
+
+            reel.style.transform = `translateY(${-currentY}px)`;
+
+            if (progress < 1) {
+                animationIds[index] = requestAnimationFrame(frame);
+            } else {
+                const finalIndex = CENTER_INDEX + targetDigit;
+                const finalY = finalIndex * digitH;
+
+                reel.style.transform = `translateY(${-finalY}px)`;
+                reel.dataset.digit = targetDigit;
+
+                // Hiệu ứng từng ô dừng
+                box.classList.remove('glow');
+                void box.offsetWidth;
+                box.classList.add('glow');
+
+                setTimeout(() => {
+                    box.classList.remove('glow');
+                }, 900);
+
+                resolve();
+            }
+        }
+
+        animationIds[index] = requestAnimationFrame(frame);
+    });
+}
+
+
+// =====================================
+// HIỆU ỨNG CẢ 4 Ô SÁNG
+// =====================================
+
+function showWinEffect() {
+    const boxes = document.querySelectorAll('.digit-box');
+
+    boxes.forEach(box => {
+        box.classList.remove('glow');
+        box.classList.add('win');
+    });
+
+    setTimeout(() => {
+        boxes.forEach(box => {
+            box.classList.remove('win');
+        });
+    }, 2100);
+}
+
+
+// =====================================
+// CHỌN SỐ KHÔNG TRÙNG
+// =====================================
+
+function getRandomNumber() {
+    const availableNumbers = [];
+
+    for (let i = 0; i <= MAX_NUMBER; i++) {
+        if (!drawnNumbers.has(i)) {
+            availableNumbers.push(i);
+        }
+    }
+
+    if (availableNumbers.length === 0) {
+        return null;
+    }
+
+    const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+    return availableNumbers[randomIndex];
+}
+
+
+// =====================================
+// LỊCH SỬ QUAY
+// =====================================
+
+function updateHistory(number) {
+    historyNumbers.unshift(number);
+
     const historyList = document.getElementById('historyList');
-    const toast = document.getElementById('toast');
-    const toastNumber = document.getElementById('toastNumber');
-    const overlay = document.getElementById('overlay');
-    const toastClose = document.getElementById('toastClose');
+    const historyCount = document.getElementById('historyCount');
 
-    // Danh sách số còn lại (1 → 1000)
-    let availableNumbers = [];
-    let drawnNumbers = []; // Số đã quay
-    let currentNumber = null;
-    let isSpinning = false;
-    let spinInterval = null;
-    let toastTimeout = null;
+    historyList.innerHTML = '';
 
-    // Khởi tạo danh sách
-    function initNumbers() {
-      availableNumbers = [];
-      for (let i = 1; i <= 1300; i++) {
-        availableNumbers.push(i);
-      }
-    }
+    historyNumbers.forEach((num, index) => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.textContent = String(num).padStart(4, '0');
 
-    // Cập nhật lịch sử số đã quay
-    function updateHistory() {
-      if (drawnNumbers.length === 0) {
-        historyList.innerHTML = '<div class="history-empty">Chưa có số nào</div>';
+        if (index === 0) {
+            item.style.background = 'rgba(16, 185, 129, 0.35)';
+            item.style.borderColor = '#34d399';
+            item.style.color = '#ecfdf5';
+        }
+
+        historyList.appendChild(item);
+    });
+
+    historyCount.textContent = `${drawnNumbers.size} / 1300 số`;
+}
+
+
+// =====================================
+// BẮT ĐẦU QUAY
+// =====================================
+
+async function startSpin() {
+    if (isSpinning) return;
+
+    const randomNum = getRandomNumber();
+
+    if (randomNum === null) {
+        alert('Đã quay hết tất cả các số từ 0000 đến 1300!');
         return;
-      }
-
-      // Hiển thị số mới nhất ở đầu
-      historyList.innerHTML = drawnNumbers
-        .slice()
-        .reverse()
-        .map(num => `<div class="history-item">${num}</div>`)
-        .join('');
     }
 
-    // Lấy ngẫu nhiên 1 số từ danh sách còn lại và xóa nó
-    function getRandomNumber() {
-      if (availableNumbers.length === 0) return null;
+    isSpinning = true;
 
-      const index = Math.floor(Math.random() * availableNumbers.length);
-      const number = availableNumbers[index];
-      availableNumbers.splice(index, 1); // Xóa hẳn khỏi danh sách
-      return number;
-    }
+    const btn = document.getElementById('spinBtn');
+    btn.disabled = true;
+    btn.textContent = 'ĐANG QUAY...';
 
-    // Chỉ lấy số để hiện trong lúc quay (không xóa)
-    function peekRandomNumber() {
-      if (availableNumbers.length === 0) return 0;
-      const index = Math.floor(Math.random() * availableNumbers.length);
-      return availableNumbers[index];
-    }
+    // Xóa hiệu ứng sáng từ lượt trước
+    document.querySelectorAll('.digit-box').forEach(box => {
+        box.classList.remove('win');
+        box.classList.remove('glow');
+    });
 
-    function showToast(num) {
-      if (toastTimeout) clearTimeout(toastTimeout);
+    animationIds.forEach(id => cancelAnimationFrame(id));
+    animationIds = [];
 
-      toastNumber.textContent = num;
-      toast.classList.add('show');
-      overlay.classList.add('show');
+    answerAudio.pause();
+    answerAudio.currentTime = 0;
 
-      toastTimeout = setTimeout(() => {
-        hideToast();
-      }, 5000);
-    }
+    // Bắt đầu âm thanh quay
+    startSpinSound();
 
-    function hideToast() {
-      toast.classList.remove('show');
-      overlay.classList.remove('show');
-      if (toastTimeout) {
-        clearTimeout(toastTimeout);
-        toastTimeout = null;
-      }
-    }
+    const numStr = String(randomNum).padStart(4, '0');
+    const finalDigits = numStr.split('').map(Number);
 
-    function startSpin() {
-      if (isSpinning || availableNumbers.length === 0) return;
+    try {
+        const promises = [];
 
-      isSpinning = true;
-      btnGenerate.disabled = true;
-      btnClear.disabled = true;
+        // Đơn vị → Chục → Trăm → Nghìn
+        for (let i = DIGITS - 1; i >= 0; i--) {
+            promises.push(
+                animateDigit(i, finalDigits[i], SPIN_TIME[i])
+            );
+        }
 
-      hideToast();
+        // Chờ tất cả các ô dừng (thời gian dài nhất ≈ 5s = độ dài âm thanh)
+        await Promise.all(promises);
 
-      placeholderEl.style.display = 'none';
+        // Dừng âm thanh vòng quay
+        stopSpinSound();
 
-      numberEl.classList.remove('hide', 'show');
-      numberEl.classList.add('spinning');
-      numberEl.style.opacity = '1';
-      numberEl.style.transform = 'scale(1)';
+        // Lưu số
+        drawnNumbers.add(randomNum);
+        updateHistory(randomNum);
 
-      // Quay nhanh bằng số còn lại (chỉ hiện, chưa xóa)
-      spinInterval = setInterval(() => {
-        numberEl.textContent = peekRandomNumber();
-      }, 50);
+        // Cả 4 ô cùng sáng
+        showWinEffect();
 
-      // Sau 2 giây thì dừng và lấy số thật (có xóa)
-      setTimeout(() => {
-        stopSpin();
-      }, 2000);
-    }
+        // Phát âm thanh trúng thưởng
+        playAnswerSound();
 
-    function stopSpin() {
-      clearInterval(spinInterval);
-      spinInterval = null;
-
-      currentNumber = getRandomNumber(); // Lấy + xóa khỏi danh sách
-
-      if (currentNumber === null) {
-        numberEl.textContent = '—';
-        numberEl.classList.remove('spinning');
+    } finally {
+        stopSpinSound();
         isSpinning = false;
-        btnGenerate.disabled = true;
-        btnGenerate.textContent = 'Đã hết số';
-        return;
-      }
-
-      // Thêm vào lịch sử
-      drawnNumbers.push(currentNumber);
-      updateHistory();
-
-      numberEl.textContent = currentNumber;
-      numberEl.classList.remove('spinning');
-      numberEl.classList.add('show');
-
-      isSpinning = false;
-      btnGenerate.disabled = availableNumbers.length === 0;
-      if (availableNumbers.length === 0) {
-        btnGenerate.textContent = 'Đã hết số';
-      }
-      btnClear.disabled = false;
-
-      // Hiện thông báo
-      setTimeout(() => {
-        showToast(currentNumber);
-      }, 300);
+        btn.disabled = false;
+        btn.textContent = 'QUAY';
     }
+}
 
-    function clearNumber() {
-      if (currentNumber === null || isSpinning) return;
 
-      numberEl.classList.remove('show');
-      numberEl.classList.add('hide');
+// =====================================
+// KHỞI CHẠY
+// =====================================
 
-      hideToast();
+window.addEventListener('load', init);
 
-      setTimeout(() => {
-        numberEl.textContent = '';
-        numberEl.classList.remove('hide');
-        placeholderEl.style.display = 'block';
-        currentNumber = null;
-        btnClear.disabled = true;
-      }, 350);
-    }
+</script>
 
-    // Khởi tạo
-    initNumbers();
-    updateHistory();
-
-    btnGenerate.addEventListener('click', startSpin);
-    btnClear.addEventListener('click', clearNumber);
-    toastClose.addEventListener('click', hideToast);
-    overlay.addEventListener('click', hideToast);
-  </script>
 </body>
 </html>
