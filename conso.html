@@ -428,21 +428,24 @@ h1 {
 const DIGITS = 4;
 const MAX_NUMBER = 1300;
 
-// Cả 4 hàng quay đều cùng tốc độ trong 2 giây đầu,
-// sau đó lần lượt giảm tốc bằng hiệu ứng easeOutQuint như bản gốc.
-const INITIAL_SPIN_TIME = 2000; // Cả 4 hàng quay đều trong 2 giây
-const STOP_DURATION = 5000;     // Mỗi hàng giảm tốc từ từ trong khoảng 5 giây
-const WAIT_AFTER_STOP = 450;    // Hàng kế tiếp chờ 0,45 giây sau khi hàng trước dừng
-const STOP_INTERVAL = STOP_DURATION + WAIT_AFTER_STOP;
-const STOP_DELAY = {
-    3: INITIAL_SPIN_TIME,                         // Đơn vị bắt đầu giảm tốc trước
-    2: INITIAL_SPIN_TIME + STOP_INTERVAL,         // Chục
-    1: INITIAL_SPIN_TIME + 2 * STOP_INTERVAL,     // Trăm
-    0: INITIAL_SPIN_TIME + 3 * STOP_INTERVAL      // Nghìn
-};
-const SPIN_SPEED = 0.015; // Giảm còn khoảng 15 chữ số/giây, chậm hơn một nửa
+// Thời gian quay và dừng
+const INITIAL_SPIN_TIME = 2000;
+const STOP_DURATION = 5000;
 
-// Tăng chiều dài dải số để các con lăn vẫn có đủ số khi quay lâu.
+// Giảm thời gian chờ giữa các hàng từ 450ms xuống 150ms
+const WAIT_AFTER_STOP = 150;
+
+const STOP_INTERVAL = STOP_DURATION + WAIT_AFTER_STOP;
+
+const STOP_DELAY = {
+    3: INITIAL_SPIN_TIME,
+    2: INITIAL_SPIN_TIME + STOP_INTERVAL,
+    1: INITIAL_SPIN_TIME + 2 * STOP_INTERVAL,
+    0: INITIAL_SPIN_TIME + 3 * STOP_INTERVAL
+};
+
+const SPIN_SPEED = 0.015;
+
 const REEL_CYCLES = 150;
 const CENTER_INDEX = 700;
 
