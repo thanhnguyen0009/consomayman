@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -341,7 +340,6 @@ h1 {
 <body>
 
 <h1>CON SỐ MAY MẮN</h1>
-
 <p class="subtitle"></p>
 
 <div class="machine">
@@ -354,7 +352,6 @@ h1 {
     </div>
 
     <div class="digits">
-
         <div class="digit-box" id="box0">
             <div class="center-line"></div>
             <div class="digit-reel" id="reel0"></div>
@@ -374,7 +371,6 @@ h1 {
             <div class="center-line"></div>
             <div class="digit-reel" id="reel3"></div>
         </div>
-
     </div>
 
     <div class="controls">
@@ -386,7 +382,6 @@ h1 {
 </div>
 
 <div class="history">
-
     <div class="history-header">
         <div class="history-title">📋 LỊCH SỬ QUAY</div>
         <div class="history-count" id="historyCount">
@@ -395,21 +390,16 @@ h1 {
     </div>
 
     <div class="history-list" id="historyList">
-        <div class="history-empty">
-            Chưa có kết quả nào
-        </div>
+        <div class="history-empty">Chưa có kết quả nào</div>
     </div>
-
 </div>
 
-<!-- ÂM THANH VÒNG QUAY -->
 <audio
     id="spinAudio"
     src="https://tiengdong.com/wp-content/uploads/am-thanh-vong-quay-may-man-ngan-www_tiengdong_com.mp3"
     preload="auto">
 </audio>
 
-<!-- ÂM THANH TRÚNG THƯỞNG -->
 <audio
     id="answerAudio"
     src="https://tiengdong.com/wp-content/uploads/Right-answer-sound-effect-www_tiengdong_com.mp3"
@@ -419,24 +409,18 @@ h1 {
 <script>
 
 // =====================================
-// CẤU HÌNH TỐC ĐỘ QUAY
+// CẤU HÌNH
 // =====================================
 
 const DIGITS = 4;
 const MAX_NUMBER = 1300;
 
-// Tất cả hàng quay ban đầu 0,7 giây
-const INITIAL_SPIN_TIME = 700;
-
-// Mỗi hàng giảm tốc trong 1,2 giây
-const STOP_DURATION = 1200;
-
-// Chỉ chờ 0,1 giây giữa hai hàng
-const WAIT_AFTER_STOP = 100;
+const INITIAL_SPIN_TIME = 500;
+const STOP_DURATION = 1500;
+const WAIT_AFTER_STOP = 50;
 
 const STOP_INTERVAL = STOP_DURATION + WAIT_AFTER_STOP;
 
-// Dừng theo thứ tự: Đơn vị → Chục → Trăm → Nghìn
 const STOP_DELAY = {
     3: INITIAL_SPIN_TIME,
     2: INITIAL_SPIN_TIME + STOP_INTERVAL,
@@ -444,18 +428,14 @@ const STOP_DELAY = {
     0: INITIAL_SPIN_TIME + 3 * STOP_INTERVAL
 };
 
-// Tốc độ quay nhanh hơn
 const SPIN_SPEED = 0.025;
 
 const REEL_CYCLES = 150;
 const CENTER_INDEX = 700;
 
 let isSpinning = false;
-let soundEnabled = true;
-
 let drawnNumbers = new Set();
 let historyNumbers = [];
-
 let animationIds = [];
 
 const spinAudio = document.getElementById('spinAudio');
@@ -467,8 +447,6 @@ const answerAudio = document.getElementById('answerAudio');
 // =====================================
 
 function startSpinSound() {
-    if (!soundEnabled) return;
-
     spinAudio.pause();
     spinAudio.currentTime = 0;
 
@@ -483,8 +461,6 @@ function stopSpinSound() {
 }
 
 function playAnswerSound() {
-    if (!soundEnabled) return;
-
     answerAudio.pause();
     answerAudio.currentTime = 0;
     answerAudio.volume = 1;
@@ -526,8 +502,9 @@ function init() {
     }
 }
 
-function easeOutQuint(t) {
-    return 1 - Math.pow(1 - t, 5);
+// Giảm tốc mượt hơn, không lê thê ở cuối
+function easeOutQuad(t) {
+    return 1 - Math.pow(1 - t, 2);
 }
 
 
@@ -536,6 +513,7 @@ function easeOutQuint(t) {
 // =====================================
 
 function animateDigit(index, targetDigit, delay) {
+
     return new Promise((resolve) => {
 
         const reel = document.getElementById(`reel${index}`);
@@ -597,7 +575,7 @@ function animateDigit(index, targetDigit, delay) {
             const progress =
                 Math.min(stopElapsed / STOP_DURATION, 1);
 
-            const eased = easeOutQuint(progress);
+            const eased = easeOutQuad(progress);
 
             const currentY =
                 stopStartY + (endY - stopStartY) * eased;
@@ -612,7 +590,7 @@ function animateDigit(index, targetDigit, delay) {
 
             } else {
 
-                // Giữ số cuối cùng luôn hiển thị
+                // Giữ số cuối cùng hiển thị
                 const finalIndex = CENTER_INDEX + targetDigit;
                 const finalY = finalIndex * digitH;
 
@@ -668,7 +646,8 @@ function getRandomNumber() {
 
     const availableNumbers = [];
 
-    for (let i = 0; i <= MAX_NUMBER; i++) {
+    // Chỉ lấy số từ 0001 đến 1300
+    for (let i = 1; i <= MAX_NUMBER; i++) {
         if (!drawnNumbers.has(i)) {
             availableNumbers.push(i);
         }
@@ -711,7 +690,6 @@ function updateHistory(number) {
             String(num).padStart(4, '0');
 
         if (index === 0) {
-
             item.style.background =
                 'rgba(16, 185, 129, 0.35)';
 
@@ -738,7 +716,7 @@ async function startSpin() {
     const randomNum = getRandomNumber();
 
     if (randomNum === null) {
-        alert('Đã quay hết tất cả các số từ 0000 đến 1300!');
+        alert('Đã quay hết tất cả các số từ 0001 đến 1300!');
         return;
     }
 
@@ -749,7 +727,6 @@ async function startSpin() {
     btn.disabled = true;
     btn.textContent = 'ĐANG QUAY...';
 
-    // Xóa hiệu ứng cũ
     document.querySelectorAll('.digit-box').forEach(box => {
         box.classList.remove('win');
         box.classList.remove('glow');
@@ -761,7 +738,6 @@ async function startSpin() {
     answerAudio.pause();
     answerAudio.currentTime = 0;
 
-    // Bắt đầu âm thanh quay
     startSpinSound();
 
     const numStr = String(randomNum).padStart(4, '0');
@@ -771,9 +747,7 @@ async function startSpin() {
 
         const promises = [];
 
-        // Quay đồng thời, dừng lần lượt
         // Đơn vị → Chục → Trăm → Nghìn
-
         for (let i = DIGITS - 1; i >= 0; i--) {
 
             promises.push(
@@ -783,18 +757,14 @@ async function startSpin() {
 
         await Promise.all(promises);
 
-        // Dừng âm thanh quay
         stopSpinSound();
 
-        // Lưu số đã quay
         drawnNumbers.add(randomNum);
 
         updateHistory(randomNum);
 
-        // Làm sáng tất cả các ô
         showWinEffect();
 
-        // Phát âm thanh trúng thưởng
         playAnswerSound();
 
     } finally {
