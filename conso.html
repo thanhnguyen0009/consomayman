@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -20,18 +21,17 @@ body {
     justify-content: center;
     padding: 30px 15px;
     background:
-           radial-gradient(ellipse at 15% 20%, #075985 0%, transparent 45%),
-  radial-gradient(ellipse at 85% 15%, #9a3412 0%, transparent 40%),
-  radial-gradient(ellipse at 50% 80%, #881337 0%, transparent 50%),
-  radial-gradient(ellipse at 70% 60%, #4c1d95 0%, transparent 45%),
-  radial-gradient(ellipse at 25% 70%, #701a75 0%, transparent 40%),
-  linear-gradient(160deg, #082f49 0%, #0f172a 30%, #2e1065 55%, #4c0519 80%, #431407 100%);
+        radial-gradient(ellipse at 15% 20%, #075985 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 15%, #9a3412 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 80%, #881337 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 60%, #4c1d95 0%, transparent 45%),
+        radial-gradient(ellipse at 25% 70%, #701a75 0%, transparent 40%),
+        linear-gradient(160deg, #082f49 0%, #0f172a 30%, #2e1065 55%, #4c0519 80%, #431407 100%);
     font-family: 'Segoe UI', system-ui, sans-serif;
     color: #fff;
     position: relative;
 }
 
-/* Lớp phủ nhẹ tạo chiều sâu */
 body::before {
     content: '';
     position: fixed;
@@ -165,7 +165,6 @@ h1 {
     font-family: 'Chakra Petch', sans-serif;
 }
 
-/* Hiệu ứng khi từng ô dừng */
 .glow {
     animation: glowPulse 0.5s ease-out;
 }
@@ -182,7 +181,6 @@ h1 {
     }
 }
 
-/* Hiệu ứng cả 4 ô sáng khi hoàn tất */
 .digit-box.win {
     border-color: #7ef9c4;
     animation: winFlash 0.65s ease-in-out 3;
@@ -344,8 +342,7 @@ h1 {
 
 <h1>CON SỐ MAY MẮN</h1>
 
-<p class="subtitle">
-    </p>
+<p class="subtitle"></p>
 
 <div class="machine">
 
@@ -422,21 +419,24 @@ h1 {
 <script>
 
 // =====================================
-// CẤU HÌNH
+// CẤU HÌNH TỐC ĐỘ QUAY
 // =====================================
 
 const DIGITS = 4;
 const MAX_NUMBER = 1300;
 
-// Thời gian quay và dừng
-const INITIAL_SPIN_TIME = 2000;
-const STOP_DURATION = 5000;
+// Tất cả hàng quay ban đầu 0,7 giây
+const INITIAL_SPIN_TIME = 700;
 
-// Giảm thời gian chờ giữa các hàng từ 450ms xuống 150ms
-const WAIT_AFTER_STOP = 150;
+// Mỗi hàng giảm tốc trong 1,2 giây
+const STOP_DURATION = 1200;
+
+// Chỉ chờ 0,1 giây giữa hai hàng
+const WAIT_AFTER_STOP = 100;
 
 const STOP_INTERVAL = STOP_DURATION + WAIT_AFTER_STOP;
 
+// Dừng theo thứ tự: Đơn vị → Chục → Trăm → Nghìn
 const STOP_DELAY = {
     3: INITIAL_SPIN_TIME,
     2: INITIAL_SPIN_TIME + STOP_INTERVAL,
@@ -444,13 +444,14 @@ const STOP_DELAY = {
     0: INITIAL_SPIN_TIME + 3 * STOP_INTERVAL
 };
 
-const SPIN_SPEED = 0.015;
+// Tốc độ quay nhanh hơn
+const SPIN_SPEED = 0.025;
 
 const REEL_CYCLES = 150;
 const CENTER_INDEX = 700;
 
 let isSpinning = false;
-let soundEnabled = true; // luôn bật, không còn nút tắt
+let soundEnabled = true;
 
 let drawnNumbers = new Set();
 let historyNumbers = [];
@@ -513,7 +514,9 @@ function buildReel(reelEl) {
 
     const digitH = getDigitHeight();
 
-    reelEl.style.transform = `translateY(${-CENTER_INDEX * digitH}px)`;
+    reelEl.style.transform =
+        `translateY(${-CENTER_INDEX * digitH}px)`;
+
     reelEl.dataset.digit = '0';
 }
 
@@ -534,8 +537,10 @@ function easeOutQuint(t) {
 
 function animateDigit(index, targetDigit, delay) {
     return new Promise((resolve) => {
+
         const reel = document.getElementById(`reel${index}`);
         const box = document.getElementById(`box${index}`);
+
         const digitH = getDigitHeight();
         const currentDigit = Number(reel.dataset.digit || 0);
 
@@ -547,57 +552,89 @@ function animateDigit(index, targetDigit, delay) {
         let endY = null;
 
         function frame(now) {
+
             const elapsed = now - startTime;
 
-            // Trong 2 giây đầu và khi chưa đến lượt dừng, con lăn quay đều với tốc độ không đổi.
+            // Quay đều trong thời gian chờ
             if (elapsed < delay) {
-                const currentY = startY + elapsed * SPIN_SPEED * digitH;
-                reel.style.transform = `translateY(${-currentY}px)`;
-                animationIds[index] = requestAnimationFrame(frame);
+
+                const currentY =
+                    startY + elapsed * SPIN_SPEED * digitH;
+
+                reel.style.transform =
+                    `translateY(${-currentY}px)`;
+
+                animationIds[index] =
+                    requestAnimationFrame(frame);
+
                 return;
             }
 
-            // Đến đúng lượt mới bắt đầu giảm tốc từ từ, không dừng đột ngột.
+            // Bắt đầu giảm tốc
             if (stopStartY === null) {
-                stopStartY = startY + delay * SPIN_SPEED * digitH;
 
-                // Tìm vị trí đích nằm phía trước, đúng chữ số cần dừng.
+                stopStartY =
+                    startY + delay * SPIN_SPEED * digitH;
+
                 const currentPosition = stopStartY / digitH;
-                let steps = (targetDigit - (Math.floor(currentPosition) % 10) + 10) % 10;
+
+                let steps =
+                    (targetDigit - (Math.floor(currentPosition) % 10) + 10) % 10;
+
                 if (steps === 0) steps = 10;
 
-                // Giảm số vòng quay thêm để tốc độ lúc bắt đầu giảm tốc cũng nhẹ nhàng hơn.
                 const extraRounds = 1;
-                const fractionalStep = currentPosition - Math.floor(currentPosition);
-                endY = stopStartY + (steps + extraRounds * 10 - fractionalStep) * digitH;
+
+                const fractionalStep =
+                    currentPosition - Math.floor(currentPosition);
+
+                endY = stopStartY +
+                    (steps + extraRounds * 10 - fractionalStep) * digitH;
             }
 
             const stopElapsed = elapsed - delay;
-            const progress = Math.min(stopElapsed / STOP_DURATION, 1);
-            const eased = easeOutQuint(progress);
-            const currentY = stopStartY + (endY - stopStartY) * eased;
 
-            reel.style.transform = `translateY(${-currentY}px)`;
+            const progress =
+                Math.min(stopElapsed / STOP_DURATION, 1);
+
+            const eased = easeOutQuint(progress);
+
+            const currentY =
+                stopStartY + (endY - stopStartY) * eased;
+
+            reel.style.transform =
+                `translateY(${-currentY}px)`;
 
             if (progress < 1) {
-                animationIds[index] = requestAnimationFrame(frame);
+
+                animationIds[index] =
+                    requestAnimationFrame(frame);
+
             } else {
+
+                // Giữ số cuối cùng luôn hiển thị
                 const finalIndex = CENTER_INDEX + targetDigit;
                 const finalY = finalIndex * digitH;
 
-                reel.style.transform = `translateY(${-finalY}px)`;
+                reel.style.transform =
+                    `translateY(${-finalY}px)`;
+
                 reel.dataset.digit = targetDigit;
 
                 box.classList.remove('glow');
                 void box.offsetWidth;
                 box.classList.add('glow');
 
-                setTimeout(() => box.classList.remove('glow'), 900);
+                setTimeout(() => {
+                    box.classList.remove('glow');
+                }, 900);
+
                 resolve();
             }
         }
 
-        animationIds[index] = requestAnimationFrame(frame);
+        animationIds[index] =
+            requestAnimationFrame(frame);
     });
 }
 
@@ -607,6 +644,7 @@ function animateDigit(index, targetDigit, delay) {
 // =====================================
 
 function showWinEffect() {
+
     const boxes = document.querySelectorAll('.digit-box');
 
     boxes.forEach(box => {
@@ -627,6 +665,7 @@ function showWinEffect() {
 // =====================================
 
 function getRandomNumber() {
+
     const availableNumbers = [];
 
     for (let i = 0; i <= MAX_NUMBER; i++) {
@@ -639,7 +678,9 @@ function getRandomNumber() {
         return null;
     }
 
-    const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+    const randomIndex =
+        Math.floor(Math.random() * availableNumbers.length);
+
     return availableNumbers[randomIndex];
 }
 
@@ -649,20 +690,31 @@ function getRandomNumber() {
 // =====================================
 
 function updateHistory(number) {
+
     historyNumbers.unshift(number);
 
-    const historyList = document.getElementById('historyList');
-    const historyCount = document.getElementById('historyCount');
+    const historyList =
+        document.getElementById('historyList');
+
+    const historyCount =
+        document.getElementById('historyCount');
 
     historyList.innerHTML = '';
 
     historyNumbers.forEach((num, index) => {
+
         const item = document.createElement('div');
+
         item.className = 'history-item';
-        item.textContent = String(num).padStart(4, '0');
+
+        item.textContent =
+            String(num).padStart(4, '0');
 
         if (index === 0) {
-            item.style.background = 'rgba(16, 185, 129, 0.35)';
+
+            item.style.background =
+                'rgba(16, 185, 129, 0.35)';
+
             item.style.borderColor = '#34d399';
             item.style.color = '#ecfdf5';
         }
@@ -670,7 +722,8 @@ function updateHistory(number) {
         historyList.appendChild(item);
     });
 
-    historyCount.textContent = `${drawnNumbers.size} / 1300 số`;
+    historyCount.textContent =
+        `${drawnNumbers.size} / 1300 số`;
 }
 
 
@@ -679,6 +732,7 @@ function updateHistory(number) {
 // =====================================
 
 async function startSpin() {
+
     if (isSpinning) return;
 
     const randomNum = getRandomNumber();
@@ -691,10 +745,11 @@ async function startSpin() {
     isSpinning = true;
 
     const btn = document.getElementById('spinBtn');
+
     btn.disabled = true;
     btn.textContent = 'ĐANG QUAY...';
 
-    // Xóa hiệu ứng sáng từ lượt trước
+    // Xóa hiệu ứng cũ
     document.querySelectorAll('.digit-box').forEach(box => {
         box.classList.remove('win');
         box.classList.remove('glow');
@@ -713,34 +768,41 @@ async function startSpin() {
     const finalDigits = numStr.split('').map(Number);
 
     try {
+
         const promises = [];
 
-        // Cả 4 hàng quay cùng lúc; lần lượt giảm tốc: Đơn vị → Chục → Trăm → Nghìn.
+        // Quay đồng thời, dừng lần lượt
+        // Đơn vị → Chục → Trăm → Nghìn
+
         for (let i = DIGITS - 1; i >= 0; i--) {
+
             promises.push(
                 animateDigit(i, finalDigits[i], STOP_DELAY[i])
             );
         }
 
-        // Chờ tất cả các ô dừng (thời gian dài nhất ≈ 5s = độ dài âm thanh)
         await Promise.all(promises);
 
-        // Dừng âm thanh vòng quay
+        // Dừng âm thanh quay
         stopSpinSound();
 
-        // Lưu số
+        // Lưu số đã quay
         drawnNumbers.add(randomNum);
+
         updateHistory(randomNum);
 
-        // Cả 4 ô cùng sáng
+        // Làm sáng tất cả các ô
         showWinEffect();
 
         // Phát âm thanh trúng thưởng
         playAnswerSound();
 
     } finally {
+
         stopSpinSound();
+
         isSpinning = false;
+
         btn.disabled = false;
         btn.textContent = 'QUAY';
     }
