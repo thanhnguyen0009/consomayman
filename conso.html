@@ -386,7 +386,7 @@ h1 {
     <div class="history-header">
         <div class="history-title">📋 LỊCH SỬ QUAY</div>
         <div class="history-count" id="historyCount">
-            0 / 1300 số
+            0 / 1400 số
         </div>
     </div>
 
@@ -414,7 +414,7 @@ h1 {
 // =====================================
 
 const DIGITS = 4;
-const MAX_NUMBER = 1300;
+const MAX_NUMBER = 1400;
 
 const INITIAL_SPIN_TIME = 500;
 const STOP_DURATION = 1200;
@@ -647,7 +647,7 @@ function getRandomNumber() {
 
     const availableNumbers = [];
 
-    // Chỉ lấy số từ 0001 đến 1300
+    // Chỉ lấy số từ 0001 đến 1400
     for (let i = 1; i <= MAX_NUMBER; i++) {
         if (!drawnNumbers.has(i)) {
             availableNumbers.push(i);
@@ -702,7 +702,7 @@ function updateHistory(number) {
     });
 
     historyCount.textContent =
-        `${drawnNumbers.size} / 1300 số`;
+        `${drawnNumbers.size} / 1400 số`;
 }
 
 
@@ -717,7 +717,7 @@ async function startSpin() {
     const randomNum = getRandomNumber();
 
     if (randomNum === null) {
-        alert('Đã quay hết tất cả các số từ 0001 đến 1300!');
+        alert('Đã quay hết tất cả các số từ 0001 đến 1400!');
         return;
     }
 
